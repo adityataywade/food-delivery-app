@@ -1,23 +1,33 @@
-import  { useEffect } from 'react'
-import axios from 'axios'
-import { serverUrl } from '../App'
-import { useDispatch } from 'react-redux'
-import { setUserData } from '../redux/userSlice'
-
+import { useEffect } from "react";
+import { useDispatch } from "react-redux";
+import apiClient from "../api/client";
+import { setUserData } from "../redux/userSlice";
 
 const useGetCurrentUser = () => {
-   const dispatch=useDispatch()
-   useEffect(() => {
-      try {
-         const fetchUser = async () => {
-            const result = await axios.get(`${serverUrl}/api/user/current`, { withCredentials: true })
-             dispatch(setUserData(result.data))
-         }
-         fetchUser()
-      } catch (error) {
-         console.log(error)
-      }
-   }, [])
-}
+  const dispatch = useDispatch();
 
-export default useGetCurrentUser
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchUser = async () => {
+      try {
+        const result = await apiClient.get("/api/user/current");
+        if (!cancelled) {
+          dispatch(setUserData(result.data));
+        }
+      } catch {
+        if (!cancelled) {
+          dispatch(setUserData(null));
+        }
+      }
+    };
+
+    fetchUser();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch]);
+};
+
+export default useGetCurrentUser;

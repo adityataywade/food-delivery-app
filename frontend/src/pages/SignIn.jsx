@@ -3,8 +3,7 @@ import { FaRegEye } from "react-icons/fa";
 import { FaRegEyeSlash } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { useNavigate } from "react-router-dom"
-import axios from "axios"
-import { serverUrl } from "../App";
+import apiClient from "../api/client";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth } from "../../firebase";
 import { ClipLoader } from "react-spinners"
@@ -38,11 +37,12 @@ const SignIn = () => {
         setLoading(true)
 
         try {
-            const result = await axios.post(`${serverUrl}/api/auth/signin`, {
+            const result = await apiClient.post("/api/auth/signin", {
                 email: email.trim(),
                 password,
-            }, { withCredentials: true })
+            })
             setLoading(false)
+            console.log(result.data)
             dispatch(setUserData(result.data))
         } catch (error) {
             setLoading(false)
@@ -56,9 +56,9 @@ const SignIn = () => {
                     setErrorMessage("")
                     const provider = new GoogleAuthProvider()
                     const result = await signInWithPopup(auth, provider)
-                    const {data}=await axios.post(`${serverUrl}/api/auth/google-auth`,{
+                    const {data}=await apiClient.post("/api/auth/google-auth",{
                         email:result.user.email,
-                    },{withCredentials:true})
+                    })
                     console.log(data)
                      dispatch(setUserData(data))
                     

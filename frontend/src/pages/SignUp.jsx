@@ -3,8 +3,7 @@ import { FaRegEye } from "react-icons/fa";
 import { FaRegEyeSlash } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { useNavigate } from "react-router-dom"
-import axios from "axios"
-import { serverUrl } from "../App";
+import apiClient from "../api/client";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth } from "../../firebase";
 import { ClipLoader } from "react-spinners"
@@ -46,13 +45,13 @@ const SignUp = () => {
         }
         setLoading(true)
         try {
-            const result = await axios.post(`${serverUrl}/api/auth/signup`, {
+            const result = await apiClient.post("/api/auth/signup", {
                 fullName: fullName.trim(),
                 email: email.trim(),
                 password,
                 mobile: mobile.trim(),
                 role
-            }, { withCredentials: true })
+            })
             dispatch(setUserData(result.data))
             setLoading(false)
             
@@ -69,12 +68,12 @@ const SignUp = () => {
         const provider = new GoogleAuthProvider()
         const result = await signInWithPopup(auth, provider)
         try {
-                const {data}=await axios.post(`${serverUrl}/api/auth/google-auth`,{
+                const {data}=await apiClient.post("/api/auth/google-auth",{
                     fullName:result.user.displayName,
                     email:result.user.email,
                     role,
                     mobile
-                },{withCredentials:true})
+                })
                 dispatch(setUserData(data))
                 
         } catch (error) {

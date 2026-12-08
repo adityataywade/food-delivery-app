@@ -1,15 +1,27 @@
-import mongoose, { mongo } from "mongoose";
+import mongoose from "mongoose";
+
+function sanitizeUser(_document, returnedObject) {
+  delete returnedObject.password;
+  delete returnedObject.resetOtp;
+  delete returnedObject.otpExpires;
+  delete returnedObject.isOtpVerified;
+  delete returnedObject.__v;
+  return returnedObject;
+}
 
 const userSchema = new mongoose.Schema(
   {
     fullName: {
       type: String,
-      require: true,
+      required: true,
+      trim: true,
     },
     email: {
       type: String,
       required: true,
       unique: true,
+      trim: true,
+      lowercase: true,
     },
     password: {
       type: String,
@@ -17,27 +29,35 @@ const userSchema = new mongoose.Schema(
     mobile: {
       type: String,
       required: true,
+      trim: true,
     },
-    role:{
-        type:String,
-        enum:["user","owner","deliveryPerson"],
-        required:true
+    role: {
+      type: String,
+      enum: ["user", "owner", "deliveryPerson"],
+      required: true,
     },
-    resetOtp:{
-      type:String
+    resetOtp: {
+      type: String,
     },
-    isOtpVerified:{
-      type:Boolean,
-      default:false
+    isOtpVerified: {
+      type: Boolean,
+      default: false,
     },
-    otpExpires:{
-      type:Date
-    }
+    otpExpires: {
+      type: Date,
+    },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+    toJSON: {
+      transform: sanitizeUser,
+    },
+    toObject: {
+      transform: sanitizeUser,
+    },
+  }
 );
 
-const User=mongoose.model("User",userSchema)
-//mongodb save this as Users as it save in plural form
+const User = mongoose.model("User", userSchema);
 
-export default User
+export default User;

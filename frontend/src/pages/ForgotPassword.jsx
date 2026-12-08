@@ -1,9 +1,7 @@
 import { useState } from "react"
 import { IoIosArrowRoundBack } from "react-icons/io"
 import { useNavigate } from "react-router-dom"
-import { serverUrl } from "../App"
-import axios from "axios"
-import { ClipLoader } from "react-spinners"
+import apiClient from "../api/client"
 
 function Forgotpassword  ()  {
   const navigate = useNavigate()
@@ -15,71 +13,72 @@ function Forgotpassword  ()  {
   const [step, setStep] = useState(1)
   const primaryColor = "#ff4d2d";
 
-  const handleSubmit = (event) => {
-    event.preventDefault()
-    setErrorMessage("")
-    
+  
+const handleSubmit = async (event) => {
+  event.preventDefault();
+  setErrorMessage("");
 
-    if (step === 1 && email.trim()) {
-      handleSendOtp()
-      setStep(2)
-      return
+  try {
+    if (step === 1) {
+      await handleSendOtp();
+      setStep(2);
+      return;
     }
 
-    if (step === 2 && otp.trim()) {
-      handleVerifyOtp()
-      setStep(3)
-      return
+    if (step === 2) {
+      await handleVerifyOtp();
+      setStep(3);
+      return;
     }
 
     if (step === 3) {
       if (newPassword.length < 6) {
-        setErrorMessage("Password must be at least 6 characters")
-        return
+        setErrorMessage("Password must be at least 6 characters");
+        return;
       }
 
       if (newPassword !== confirmPassword) {
-        setErrorMessage("Passwords do not match")
-        return
+        setErrorMessage("Passwords do not match");
+        return;
       }
-      handleResetPassword()
 
-      navigate("/signin")
+      await handleResetPassword();
+      navigate("/signin");
     }
+  } catch (error) {
+    setErrorMessage(
+      error.response?.data?.message || "Something went wrong. Please try again."
+    );
   }
+};
 
-  const handleSendOtp=async () => {
-    try {
-      const result=await axios.post(`${serverUrl}/api/auth/send-otp`,{email:email},{withCredentials:true})
-      console.log(result)
-      setStep(2)
-    } catch (error) {
-       console.log(error)
-    }
-  }
+const handleSendOtp = async () => {
+  const result = await apiClient.post(
+    "/api/auth/send-otp",
+    { email: email.trim() }
+  );
 
-    const handleVerifyOtp=async () => {
-    try {
-      const result=await axios.post(`${serverUrl}/api/auth/verify-otp`,{email,otp},{withCredentials:true})
-      console.log(result)
-      setStep(3)
-    } catch (error) {
-       console.log(error)
-    }
-  }
+  console.log("OTP sent:", result.data);
+};
 
-      const handleResetPassword=async () => {
-        if(newPassword!=confirmPassword){
-          return
-        }
-    try {
-      const result=await axios.post(`${serverUrl}/api/auth/reset-password`,{email,newPassword},{withCredentials:true})
-      console.log(result)
-      navigate("/signin")
-    } catch (error) {
-       console.log(error)
-    }
-  }
+const handleVerifyOtp = async () => {
+  const result = await apiClient.post(
+    "/api/auth/verify-otp",
+    { email: email.trim(), otp }
+  );
+
+  console.log("OTP verified:", result.data);
+};
+
+const handleResetPassword = async () => {
+  const result = await apiClient.post(
+    "/api/auth/reset-password",
+    { email: email.trim(), newPassword }
+  );
+
+  console.log("Password reset:", result.data);
+};
+
 
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-[#fff9f6] p-4">

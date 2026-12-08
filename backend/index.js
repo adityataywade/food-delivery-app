@@ -1,28 +1,23 @@
-import express from "express"
-import dotenv from "dotenv"
-dotenv.config()
-import { connect } from "mongoose"
-import connectDb from "./config/db.js"
-import cookieParser from "cookie-parser"
-import authRouter from "./routes/auth.routes.js"
-import cors from "cors"
-import userRouter from "./routes/user.routes.js"
+import dotenv from "dotenv";
+dotenv.config();
 
+import { validateEnv } from "./config/env.js";
+import connectDb from "./config/db.js";
+import { createApp } from "./app.js";
 
+async function startServer() {
+  try {
+    const env = validateEnv();
+    await connectDb(env.mongodbUrl);
 
-const app=express()
-const port=process.env.PORT || 5000
+    const app = createApp({ corsOrigin: env.corsOrigin });
+    app.listen(env.port, () => {
+      console.log(`server started on port ${env.port}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error.message);
+    process.exit(1);
+  }
+}
 
-app.use(cors({
-    origin:"http://localhost:5173",
-    credentials:true
-}))
-app.use(express.json())
-app.use(cookieParser())
-app.use("/api/auth",authRouter)
-app.use("/api/user",userRouter)
-
-app.listen(port,()=>{
-    connectDb()
-    console.log(`server started of port ${port}`)
-})
+startServer();

@@ -12,6 +12,7 @@ export function createRateLimiter({
     limit,
     standardHeaders: true,
     legacyHeaders: false,
+    skip: (req) => Boolean(req.app?.locals?.disableRateLimit),
     message: {
       success: false,
       message,

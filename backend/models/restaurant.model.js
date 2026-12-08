@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const restaurantSchema = new mongoose.Schema(
@@ -60,6 +59,18 @@ const restaurantSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+// Supports default sort ({ createdAt: -1, _id: 1 })
+restaurantSchema.index({ createdAt: -1, _id: 1 });
+// Supports filtering open/closed restaurants combined with rating filter/sort
+restaurantSchema.index({ isOpen: 1, rating: -1, _id: 1 });
+// Supports sorting by rating across all restaurants
+restaurantSchema.index({ rating: -1, _id: 1 });
+// Supports cuisine array filtering
+restaurantSchema.index({ cuisine: 1 });
+// Supports deliveryTime and priceForTwo sorts
+restaurantSchema.index({ deliveryTime: 1, _id: 1 });
+restaurantSchema.index({ priceForTwo: 1, _id: 1 });
 
 const Restaurant = mongoose.model("Restaurant", restaurantSchema);
 

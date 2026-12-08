@@ -26,3 +26,7 @@ export const sendOtpMail = async (to, otp) => {
     html: `<p>Your OTP for password reset is <b>${otp}</b>. It expires in 5 minutes.</p>`,
   });
 };
+
+export const mailService = {
+  sendOtpMail,
+};

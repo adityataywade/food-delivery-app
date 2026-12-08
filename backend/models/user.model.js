@@ -3,8 +3,13 @@ import mongoose from "mongoose";
 function sanitizeUser(_document, returnedObject) {
   delete returnedObject.password;
   delete returnedObject.resetOtp;
+  delete returnedObject.resetOtpHash;
   delete returnedObject.otpExpires;
+  delete returnedObject.otpAttempts;
   delete returnedObject.isOtpVerified;
+  delete returnedObject.resetTokenHash;
+  delete returnedObject.resetTokenExpires;
+  delete returnedObject.firebaseUid;
   delete returnedObject.__v;
   return returnedObject;
 }
@@ -28,23 +33,43 @@ const userSchema = new mongoose.Schema(
     },
     mobile: {
       type: String,
-      required: true,
+      default: "",
       trim: true,
     },
     role: {
       type: String,
       enum: ["user", "owner", "deliveryPerson"],
+      default: "user",
       required: true,
     },
-    resetOtp: {
+    authProvider: {
       type: String,
+      enum: ["local", "google"],
+      default: "local",
+    },
+    firebaseUid: {
+      type: String,
+      sparse: true,
+    },
+    resetOtpHash: {
+      type: String,
+    },
+    otpExpires: {
+      type: Date,
+    },
+    otpAttempts: {
+      type: Number,
+      default: 0,
+    },
+    resetTokenHash: {
+      type: String,
+    },
+    resetTokenExpires: {
+      type: Date,
     },
     isOtpVerified: {
       type: Boolean,
       default: false,
-    },
-    otpExpires: {
-      type: Date,
     },
   },
   {

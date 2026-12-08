@@ -16,6 +16,7 @@ export function createApp({
   const app = express();
 
   app.set("trust proxy", 1);
+  app.locals.disableRateLimit = !enableRateLimit;
 
   app.use(helmet());
   app.use(

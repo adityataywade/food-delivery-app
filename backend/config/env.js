@@ -53,6 +53,9 @@ export function validateEnv(source = process.env) {
     (typeof source.CLIENT_URL === "string" ? source.CLIENT_URL.trim() : "") ||
     "http://localhost:5173";
 
+  const firebaseProjectId =
+    typeof source.FIREBASE_PROJECT_ID === "string" ? source.FIREBASE_PROJECT_ID.trim() : "";
+
   return Object.freeze({
     port: rawPort,
     nodeEnv,
@@ -63,6 +66,7 @@ export function validateEnv(source = process.env) {
     corsOrigin,
     email,
     emailPass,
+    firebaseProjectId,
   });
 }
 

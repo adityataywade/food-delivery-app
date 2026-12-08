@@ -45,7 +45,10 @@ const foodSchema = new mongoose.Schema(
   }
 );
 
+// Enforces unique food names per restaurant and accelerates restaurant equality lookups
 foodSchema.index({ restaurant: 1, name: 1 }, { unique: true });
+// Supports filtered menu queries (restaurant + available + category + veg + price sort)
+foodSchema.index({ restaurant: 1, isAvailable: 1, category: 1, isVeg: 1, price: 1 });
 
 const Food = mongoose.model("Food", foodSchema);
 

@@ -1,58 +1,67 @@
-
 import mongoose from "mongoose";
 import Restaurant from "../models/restaurant.model.js";
+import { validateRestaurantQuery } from "../utils/discoveryValidators.js";
 
-// Get all restaurants
-export const getAllRestaurants = async (req, res) => {
-    try {
-        const restaurants = await Restaurant.find().sort({ createdAt: -1 });
+// Get all restaurants with server-side search, filtering, sorting, and pagination
+export const getAllRestaurants = async (req, res, next) => {
+  try {
+    const { filter, sort, page, limit, skip } = validateRestaurantQuery(req.query);
 
-        return res.status(200).json({
-            success: true,
-            count: restaurants.length,
-            restaurants
-        });
+    const [restaurants, totalRestaurants] = await Promise.all([
+      Restaurant.find(filter)
+        .select("-__v")
+        .sort(sort)
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Restaurant.countDocuments(filter),
+    ]);
 
-    } catch (error) {
-        console.error("Get all restaurants error:", error);
+    const totalPages = totalRestaurants === 0 ? 0 : Math.ceil(totalRestaurants / limit);
 
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch restaurants"
-        });
-    }
+    return res.status(200).json({
+      success: true,
+      count: restaurants.length,
+      restaurants,
+      pagination: {
+        currentPage: page,
+        limit,
+        totalRestaurants,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1 && totalPages > 0,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
 };
 
-export const getRestaurantById = async (req, res) => {
-    const { id } = req.params;
+export const getRestaurantById = async (req, res, next) => {
+  const { id } = req.params;
 
-    if (!mongoose.isObjectIdOrHexString(id)) {
-        return res.status(400).json({
-            success: false,
-            message: "Invalid restaurant ID"
-        });
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid restaurant ID",
+    });
+  }
+
+  try {
+    const restaurant = await Restaurant.findById(id).select("-__v").lean();
+
+    if (!restaurant) {
+      return res.status(404).json({
+        success: false,
+        message: "Restaurant not found",
+      });
     }
 
-    try {
-        const restaurant = await Restaurant.findById(id);
-
-        if (!restaurant) {
-            return res.status(404).json({
-                success: false,
-                message: "Restaurant not found"
-            });
-        }
-
-        return res.status(200).json({
-            success: true,
-            restaurant
-        });
-    } catch (error) {
-        console.error("Get restaurant by ID error:", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch restaurant"
-        });
-    }
+    return res.status(200).json({
+      success: true,
+      restaurant,
+    });
+  } catch (error) {
+    return next(error);
+  }
 };

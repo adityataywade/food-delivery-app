@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 import apiClient from "../api/client";
 import { auth } from "../../firebase";
 import { setUserData } from "../redux/userSlice";
+import { fetchCart } from "../redux/cartSlice";
 
 const SignIn = () => {
   const primaryColor = "#ff4d2d";
@@ -50,6 +51,7 @@ const SignIn = () => {
         password,
       });
       dispatch(setUserData(result.data));
+      dispatch(fetchCart());
       navigate("/", { replace: true });
     } catch (error) {
       setErrorMessage(
@@ -71,6 +73,7 @@ const SignIn = () => {
         idToken,
       });
       dispatch(setUserData(data));
+      dispatch(fetchCart());
       navigate("/", { replace: true });
     } catch (error) {
       setErrorMessage(

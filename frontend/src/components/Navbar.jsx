@@ -3,15 +3,18 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import {
   FiChevronDown,
+  FiGrid,
   FiLogOut,
   FiMapPin,
   FiMenu,
+  FiPackage,
   FiShoppingBag,
   FiUser,
   FiX,
 } from "react-icons/fi";
 import apiClient from "../api/client";
 import { selectCartCount } from "../redux/cartSlice";
+import { resetCartOnLogout } from "../redux/cartSlice";
 import { clearUserData } from "../redux/userSlice";
 
 function Navbar() {
@@ -47,6 +50,7 @@ function Navbar() {
       // Clear local auth state even if the cookie was already expired/cleared
     } finally {
       dispatch(clearUserData());
+      dispatch(resetCartOnLogout());
       setProfileMenuOpen(false);
       setMenuOpen(false);
       setSigningOut(false);
@@ -79,6 +83,15 @@ function Navbar() {
         </div>
 
         <div className="hidden items-center gap-3 sm:flex">
+          {userData?.role === "owner" && (
+            <Link
+              to="/owner"
+              className="flex items-center gap-1.5 rounded-full bg-[#fff4ee] px-3.5 py-2 text-xs font-bold text-[#e23d28] transition hover:bg-orange-100"
+            >
+              <FiGrid size={14} />
+              Owner Portal
+            </Link>
+          )}
           {userData ? (
             <div className="relative" ref={dropdownRef}>
               <button
@@ -124,6 +137,38 @@ function Navbar() {
                     My Profile
                   </Link>
 
+                  <Link
+                    to="/addresses"
+                    role="menuitem"
+                    onClick={() => setProfileMenuOpen(false)}
+                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-orange-50"
+                  >
+                    <FiMapPin className="text-[#e23d28]" />
+                    Saved Addresses
+                  </Link>
+
+                  <Link
+                    to="/orders"
+                    role="menuitem"
+                    onClick={() => setProfileMenuOpen(false)}
+                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-orange-50"
+                  >
+                    <FiPackage className="text-[#e23d28]" />
+                    My Orders
+                  </Link>
+
+                  {userData.role === "owner" && (
+                    <Link
+                      to="/owner"
+                      role="menuitem"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[#e23d28] transition hover:bg-orange-50"
+                    >
+                      <FiGrid />
+                      Owner Portal
+                    </Link>
+                  )}
+
                   <button
                     type="button"
                     role="menuitem"
@@ -150,7 +195,8 @@ function Navbar() {
           <button
             type="button"
             aria-label="Shopping cart"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#fff4ee] text-[#e23d28] transition hover:bg-orange-100"
+            onClick={() => navigate("/cart")}
+            className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#fff4ee] text-[#e23d28] transition hover:bg-orange-100"
           >
             <FiShoppingBag className="text-lg" />
             <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#e23d28] px-1 text-[10px] font-bold text-white">
@@ -188,6 +234,24 @@ function Navbar() {
                   <FiUser className="text-[#e23d28]" />
                   {profileName}
                 </Link>
+                <Link
+                  to="/orders"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-1 py-2 text-xs font-semibold text-stone-700"
+                >
+                  <FiPackage className="text-[#e23d28]" />
+                  Orders
+                </Link>
+                {userData.role === "owner" && (
+                  <Link
+                    to="/owner"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-1 py-2 text-xs font-bold text-[#e23d28]"
+                  >
+                    <FiGrid />
+                    Owner
+                  </Link>
+                )}
                 <button
                   type="button"
                   disabled={signingOut}
@@ -211,7 +275,11 @@ function Navbar() {
             <button
               type="button"
               aria-label="Shopping cart"
-              className="flex items-center gap-2 rounded-full bg-[#fff4ee] px-4 py-2 text-sm font-semibold text-[#e23d28]"
+              onClick={() => {
+                setMenuOpen(false);
+                navigate("/cart");
+              }}
+              className="flex cursor-pointer items-center gap-2 rounded-full bg-[#fff4ee] px-4 py-2 text-sm font-semibold text-[#e23d28]"
             >
               <FiShoppingBag />
               Cart ({cartCount})

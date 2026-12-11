@@ -6,6 +6,9 @@ import authRouter from "./routes/auth.routes.js";
 import userRouter from "./routes/user.routes.js";
 import restaurantRouter from "./routes/restaurant.routes.js";
 import foodRouter from "./routes/food.routes.js";
+import cartRouter from "./routes/cart.routes.js";
+import orderRouter from "./routes/order.routes.js";
+import ownerRouter from "./routes/owner.routes.js";
 import { apiLimiter } from "./middlewares/rateLimiter.js";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 
@@ -25,7 +28,14 @@ export function createApp({
       credentials: true,
     })
   );
-  app.use(express.json({ limit: "100kb" }));
+  app.use(
+    express.json({
+      limit: "100kb",
+      verify: (req, _res, buf) => {
+        req.rawBody = buf;
+      },
+    })
+  );
   app.use(cookieParser());
 
   app.get("/api/health", (_req, res) => {
@@ -43,6 +53,9 @@ export function createApp({
   app.use("/api/user", userRouter);
   app.use("/api/restaurant", restaurantRouter);
   app.use("/api/food", foodRouter);
+  app.use("/api/cart", cartRouter);
+  app.use("/api/orders", orderRouter);
+  app.use("/api/owner", ownerRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

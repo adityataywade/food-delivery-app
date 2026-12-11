@@ -7,20 +7,25 @@ import {
   FiMapPin,
   FiMinus,
   FiPlus,
+  FiShoppingBag,
   FiStar,
 } from "react-icons/fi";
 import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchFoodsByRestaurant } from "../api/foodApi";
 import { fetchRestaurantById } from "../api/restaurantApi";
+import ConfirmDialog from "../components/ConfirmDialog";
 import ImageWithFallback from "../components/ImageWithFallback";
 import Navbar from "../components/Navbar";
 import Pagination from "../components/Pagination";
 import SearchBar from "../components/SearchBar";
 import {
-  addToCart,
-  decreaseQuantity,
-  increaseQuantity,
+  addItemToCart,
+  clearCartConflict,
+  clearCartError,
+  selectCartCount,
+  selectCartSubtotal,
+  updateCartItemQuantity,
 } from "../redux/cartSlice";
 
 const MENU_PAGE_SIZE = 12;
@@ -63,7 +68,14 @@ function MenuSkeletonGrid() {
 function RestaurantDetails() {
   const { id } = useParams();
   const dispatch = useDispatch();
-  const cartItems = useSelector((state) => state.cart.items);
+  const {
+    items: cartItems = [],
+    pendingFoodIds = [],
+    error: cartError = null,
+    conflict: cartConflict = null,
+  } = useSelector((state) => state.cart);
+  const cartCount = useSelector(selectCartCount);
+  const cartSubtotal = useSelector(selectCartSubtotal);
 
   const [restaurant, setRestaurant] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -577,6 +589,7 @@ function RestaurantDetails() {
                         (item) => item.foodId === food._id
                       );
                       const canOrder = food.isAvailable && isRestaurantOpen;
+                      const isItemPending = pendingFoodIds.includes(food._id);
 
                       return (
                         <article
@@ -631,11 +644,17 @@ function RestaurantDetails() {
                                 <div className="inline-flex items-center gap-2 rounded-lg border border-[#e23d28] bg-[#fff4ee] px-2 py-1">
                                   <button
                                     type="button"
+                                    disabled={isItemPending}
                                     aria-label={`Decrease ${food.name} quantity`}
                                     onClick={() =>
-                                      dispatch(decreaseQuantity(food._id))
+                                      dispatch(
+                                        updateCartItemQuantity({
+                                          foodId: food._id,
+                                          quantity: cartItem.quantity - 1,
+                                        })
+                                      )
                                     }
-                                    className="cursor-pointer rounded p-1 text-[#e23d28] hover:bg-orange-100"
+                                    className="cursor-pointer rounded p-1 text-[#e23d28] hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-40"
                                   >
                                     <FiMinus size={14} />
                                   </button>
@@ -645,9 +664,14 @@ function RestaurantDetails() {
                                   <button
                                     type="button"
                                     aria-label={`Increase ${food.name} quantity`}
-                                    disabled={!canOrder}
+                                    disabled={!canOrder || isItemPending}
                                     onClick={() =>
-                                      dispatch(increaseQuantity(food._id))
+                                      dispatch(
+                                        updateCartItemQuantity({
+                                          foodId: food._id,
+                                          quantity: cartItem.quantity + 1,
+                                        })
+                                      )
                                     }
                                     className="cursor-pointer rounded p-1 text-[#e23d28] hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-40"
                                   >
@@ -659,20 +683,22 @@ function RestaurantDetails() {
                                   type="button"
                                   onClick={() =>
                                     dispatch(
-                                      addToCart({
+                                      addItemToCart({
                                         food,
                                         restaurant,
                                       })
                                     )
                                   }
-                                  disabled={!canOrder}
+                                  disabled={!canOrder || isItemPending}
                                   className="cursor-pointer rounded-lg bg-[#e23d28] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#c83120] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                   {!isRestaurantOpen
                                     ? "CLOSED"
                                     : !food.isAvailable
                                       ? "UNAVAILABLE"
-                                      : "ADD"}
+                                      : isItemPending
+                                        ? "ADDING..."
+                                        : "ADD"}
                                 </button>
                               )}
                             </div>
@@ -694,9 +720,74 @@ function RestaurantDetails() {
                 </>
               )}
             </section>
+
+            {cartError && (
+              <div
+                role="alert"
+                className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                <span>{cartError}</span>
+                <button
+                  type="button"
+                  onClick={() => dispatch(clearCartError())}
+                  className="cursor-pointer font-semibold underline"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
           </>
         ) : null}
       </main>
+
+      {cartCount > 0 && (
+        <div className="sticky bottom-4 z-20 mx-auto max-w-2xl px-4">
+          <div className="flex items-center justify-between gap-4 rounded-2xl bg-[#e23d28] px-5 py-3.5 text-white shadow-xl">
+            <div>
+              <p className="text-xs font-medium text-orange-100">
+                {cartCount} {cartCount === 1 ? "item" : "items"} in cart
+              </p>
+              <p className="text-base font-bold">
+                ₹{cartSubtotal.toLocaleString("en-IN")}
+              </p>
+            </div>
+            <Link
+              to="/cart"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-[#e23d28] transition hover:bg-orange-50"
+            >
+              <FiShoppingBag />
+              View Cart
+            </Link>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(cartConflict)}
+        title="Replace items in cart?"
+        message={
+          cartConflict?.message ||
+          "Your cart contains items from another restaurant. Do you want to clear your cart and add this item?"
+        }
+        confirmLabel="Clear cart & add"
+        cancelLabel="Keep existing cart"
+        loading={
+          Boolean(cartConflict?.food?._id) &&
+          pendingFoodIds.includes(cartConflict.food._id)
+        }
+        onConfirm={() => {
+          if (!cartConflict) return;
+          dispatch(
+            addItemToCart({
+              food: cartConflict.food,
+              restaurant: cartConflict.restaurant,
+              quantity: cartConflict.quantity || 1,
+              replaceCart: true,
+            })
+          );
+        }}
+        onCancel={() => dispatch(clearCartConflict())}
+      />
     </div>
   );
 }

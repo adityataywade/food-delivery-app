@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 import apiClient from "../api/client";
 import { auth } from "../../firebase";
 import { setUserData } from "../redux/userSlice";
+import { fetchCart } from "../redux/cartSlice";
 
 const MOBILE_REGEX = /^\d{10}$/;
 
@@ -68,6 +69,7 @@ const SignUp = () => {
         mobile: trimmedMobile,
       });
       dispatch(setUserData(result.data));
+      dispatch(fetchCart());
       navigate("/", { replace: true });
     } catch (error) {
       setErrorMessage(
@@ -97,6 +99,7 @@ const SignUp = () => {
         ...(trimmedMobile ? { mobile: trimmedMobile } : {}),
       });
       dispatch(setUserData(data));
+      dispatch(fetchCart());
       navigate("/", { replace: true });
     } catch (error) {
       setErrorMessage(

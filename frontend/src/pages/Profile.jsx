@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Navigate } from "react-router-dom";
 import { ClipLoader } from "react-spinners";
 import apiClient from "../api/client";
+import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { setUserData } from "../redux/userSlice";
 
@@ -106,7 +107,7 @@ function Profile() {
     <div className="min-h-screen bg-[#fffaf7] text-stone-900">
       <Navbar />
 
-      <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-2xl space-y-6 px-4 py-10 sm:px-6">
         <section className="rounded-3xl border border-orange-100 bg-white p-6 shadow-sm sm:p-8">
           <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#e23d28]">
             Account settings
@@ -236,6 +237,25 @@ function Profile() {
             </form>
           )}
         </section>
+
+        {userData && (
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-orange-100 bg-white p-6 shadow-sm">
+            <div>
+              <h2 className="text-lg font-bold text-stone-900">
+                Delivery Addresses
+              </h2>
+              <p className="mt-1 text-sm text-stone-500">
+                Manage your saved Home, Work, and default delivery addresses.
+              </p>
+            </div>
+            <Link
+              to="/addresses"
+              className="rounded-full bg-[#fff4ee] px-5 py-2.5 text-sm font-semibold text-[#e23d28] transition hover:bg-orange-100"
+            >
+              Manage Saved Addresses
+            </Link>
+          </section>
+        )}
       </main>
     </div>
   );

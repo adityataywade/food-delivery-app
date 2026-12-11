@@ -384,19 +384,25 @@ describe("Module 3 frontend discovery, menu filtering, and cart integration", ()
     const addButtons = screen.getAllByRole("button", { name: "ADD" });
     fireEvent.click(addButtons[0]);
 
-    expect(cartButton.textContent).toContain("1");
+    await waitFor(() => {
+      expect(cartButton.textContent).toContain("1");
+    });
 
     // Increase quantity -> badge becomes 2
     fireEvent.click(
       screen.getByRole("button", { name: /Increase Margherita Pizza quantity/i })
     );
-    expect(cartButton.textContent).toContain("2");
+    await waitFor(() => {
+      expect(cartButton.textContent).toContain("2");
+    });
 
     // Decrease quantity -> badge becomes 1
     fireEvent.click(
       screen.getByRole("button", { name: /Decrease Margherita Pizza quantity/i })
     );
-    expect(cartButton.textContent).toContain("1");
+    await waitFor(() => {
+      expect(cartButton.textContent).toContain("1");
+    });
 
     // Menu Veg filter calls backend with isVeg=true
     fireEvent.click(screen.getByRole("button", { name: "Veg" }));

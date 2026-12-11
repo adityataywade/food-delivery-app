@@ -71,6 +71,8 @@ restaurantSchema.index({ cuisine: 1 });
 // Supports deliveryTime and priceForTwo sorts
 restaurantSchema.index({ deliveryTime: 1, _id: 1 });
 restaurantSchema.index({ priceForTwo: 1, _id: 1 });
+// Supports owner portal restaurant lookup by owner user ID
+restaurantSchema.index({ owner: 1 }, { sparse: true });
 
 const Restaurant = mongoose.model("Restaurant", restaurantSchema);
 

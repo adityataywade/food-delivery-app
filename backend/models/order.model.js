@@ -56,6 +56,24 @@ const deliveryAddressSnapshotSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const deliveryPartnerSnapshotSchema = new mongoose.Schema(
+  {
+    fullName: { type: String, trim: true, default: "" },
+    mobile: { type: String, trim: true, default: "" },
+    vehicleType: { type: String, trim: true, default: "" },
+  },
+  { _id: false }
+);
+
+const deliveryTimingSchema = new mongoose.Schema(
+  {
+    assignedAt: { type: Date },
+    pickedUpAt: { type: Date },
+    deliveredAt: { type: Date },
+  },
+  { _id: false }
+);
+
 const orderSchema = new mongoose.Schema(
   {
     orderNumber: {
@@ -151,6 +169,22 @@ const orderSchema = new mongoose.Schema(
     cancelledAt: {
       type: Date,
     },
+    deliveryPartner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    deliveryPartnerSnapshot: {
+      type: deliveryPartnerSnapshotSchema,
+    },
+    deliveryTiming: {
+      type: deliveryTimingSchema,
+    },
+    deliveryFeeEarned: {
+      type: Number,
+      min: 0,
+      default: 0,
+    },
   },
   {
     timestamps: true,
@@ -172,6 +206,19 @@ orderSchema.index({ user: 1, idempotencyKey: 1 }, { unique: true });
 orderSchema.index({ "payment.razorpayOrderId": 1 }, { sparse: true });
 orderSchema.index({ "payment.razorpayPaymentId": 1 }, { unique: true, sparse: true });
 orderSchema.index({ restaurant: 1, orderStatus: 1, createdAt: -1 });
+orderSchema.index({ orderStatus: 1, deliveryPartner: 1, createdAt: 1 });
+orderSchema.index({ deliveryPartner: 1, orderStatus: 1, createdAt: -1 });
+orderSchema.index(
+  { deliveryPartner: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      deliveryPartner: { $type: "objectId" },
+      orderStatus: { $in: ["ready", "picked_up"] },
+    },
+    name: "unique_active_delivery_per_partner",
+  }
+);
 
 const Order = mongoose.model("Order", orderSchema);
 

@@ -9,6 +9,8 @@ import foodRouter from "./routes/food.routes.js";
 import cartRouter from "./routes/cart.routes.js";
 import orderRouter from "./routes/order.routes.js";
 import ownerRouter from "./routes/owner.routes.js";
+import deliveryRouter from "./routes/delivery.routes.js";
+import reviewRouter from "./routes/review.routes.js";
 import { apiLimiter } from "./middlewares/rateLimiter.js";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 
@@ -56,6 +58,8 @@ export function createApp({
   app.use("/api/cart", cartRouter);
   app.use("/api/orders", orderRouter);
   app.use("/api/owner", ownerRouter);
+  app.use("/api/delivery", deliveryRouter);
+  app.use("/api/reviews", reviewRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

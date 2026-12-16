@@ -12,6 +12,10 @@ import User from "../models/user.model.js";
 import AppError from "../utils/AppError.js";
 import { runWithOptionalTransaction } from "../utils/dbTransaction.js";
 import { razorpayService } from "../utils/razorpayClient.js";
+import {
+  emitOrderCreated,
+  emitOrderStatusUpdated,
+} from "../utils/socketEvents.js";
 
 const CANCELLABLE_ORDER_STATUSES = new Set([
   "pending_payment",
@@ -290,6 +294,8 @@ export const checkoutOrder = async (req, res, next) => {
         return order;
       });
 
+      emitOrderCreated(createdOrder);
+
       return res.status(201).json({
         success: true,
         message: "Order placed successfully",
@@ -487,7 +493,9 @@ export const verifyOrderPayment = async (req, res, next) => {
     }
 
     const updatedOrder = await runWithOptionalTransaction(async (session) => {
-      const updateOptions = session ? { new: true, session } : { new: true };
+      const updateOptions = session
+        ? { returnDocument: "after", session }
+        : { returnDocument: "after" };
       const updated = await Order.findOneAndUpdate(
         {
           _id: order._id,
@@ -538,6 +546,8 @@ export const verifyOrderPayment = async (req, res, next) => {
         message: "Order payment state conflict",
       });
     }
+
+    emitOrderCreated(updatedOrder);
 
     return res.status(200).json({
       success: true,
@@ -652,8 +662,11 @@ export const handleRazorpayWebhook = async (req, res, next) => {
       }
 
       if (order.payment.status !== "paid") {
+        let webhookUpdatedOrder = null;
         await runWithOptionalTransaction(async (session) => {
-          const opts = session ? { session } : {};
+          const opts = session
+            ? { returnDocument: "after", session }
+            : { returnDocument: "after" };
           const setFields = {
             "payment.status": "paid",
             "payment.paidAt": new Date(),
@@ -667,7 +680,7 @@ export const handleRazorpayWebhook = async (req, res, next) => {
             setFields["payment.razorpayPaymentId"] = razorpayPaymentId;
           }
 
-          await Order.findOneAndUpdate(
+          webhookUpdatedOrder = await Order.findOneAndUpdate(
             { _id: order._id, "payment.status": { $ne: "paid" } },
             {
               $set: setFields,
@@ -681,9 +694,17 @@ export const handleRazorpayWebhook = async (req, res, next) => {
           await Cart.findOneAndUpdate(
             { user: order.user, restaurant: order.restaurant },
             { $set: { restaurant: null, items: [] } },
-            opts
+            session ? { session } : {}
           );
         });
+
+        if (
+          webhookUpdatedOrder &&
+          order.orderStatus === "pending_payment" &&
+          webhookUpdatedOrder.orderStatus === "placed"
+        ) {
+          emitOrderCreated(webhookUpdatedOrder);
+        }
       } else if (eventId) {
         await Order.findOneAndUpdate(
           { _id: order._id },
@@ -812,23 +833,42 @@ export const cancelOrder = async (req, res, next) => {
     const reason =
       typeof req.body?.reason === "string" ? req.body.reason.trim().slice(0, 200) : "";
 
-    order.orderStatus = "cancelled";
-    order.cancelledAt = new Date();
-    order.cancellationReason = reason || "Cancelled by customer";
+    const setFields = {
+      orderStatus: "cancelled",
+      cancelledAt: new Date(),
+      cancellationReason: reason || "Cancelled by customer",
+    };
 
     if (order.payment?.status === "pending") {
-      order.payment.status = "failed";
-      order.payment.failureReason = "Order cancelled before payment completion";
+      setFields["payment.status"] = "failed";
+      setFields["payment.failureReason"] = "Order cancelled before payment completion";
     } else if (order.payment?.status === "paid") {
-      order.payment.refundRequired = true;
+      setFields["payment.refundRequired"] = true;
     }
 
-    await order.save();
+    const cancelledOrder = await Order.findOneAndUpdate(
+      {
+        _id: orderId,
+        user: req.userId,
+        orderStatus: order.orderStatus,
+      },
+      { $set: setFields },
+      { returnDocument: "after" }
+    );
+
+    if (!cancelledOrder) {
+      return res.status(409).json({
+        success: false,
+        message: "Order status changed concurrently. Please refresh and try again.",
+      });
+    }
+
+    emitOrderStatusUpdated(cancelledOrder);
 
     return res.status(200).json({
       success: true,
       message: "Order cancelled successfully",
-      order,
+      order: cancelledOrder,
     });
   } catch (error) {
     return next(error);

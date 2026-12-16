@@ -6,6 +6,7 @@ import { fetchOwnerOrders, updateOwnerOrderStatus } from "../../api/ownerApi";
 import Navbar from "../../components/Navbar";
 import OwnerNav from "../../components/OwnerNav";
 import Pagination from "../../components/Pagination";
+import { useSocketEvents } from "../../hooks/useSocketEvents";
 import {
   ORDER_STATUS_META,
   PAYMENT_STATUS_META,
@@ -46,7 +47,6 @@ function OwnerOrders() {
   const [actionError, setActionError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [updatingOrderId, setUpdatingOrderId] = useState(null);
-  const [autoRefresh, setAutoRefresh] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [rejectModalOrder, setRejectModalOrder] = useState(null);
@@ -92,13 +92,42 @@ function OwnerOrders() {
     return () => controller.abort();
   }, [statusFilter, page, refreshKey]);
 
-  useEffect(() => {
-    if (!autoRefresh) return undefined;
-    const interval = setInterval(() => {
-      setRefreshKey((k) => k + 1);
-    }, 15000);
-    return () => clearInterval(interval);
-  }, [autoRefresh]);
+  const applyOwnerOrderSocket = (incoming, { allowInsert = false } = {}) => {
+    if (!incoming?._id) return;
+    const matchesTab =
+      statusFilter === "all" || incoming.orderStatus === statusFilter;
+
+    setOrders((prev) => {
+      const exists = prev.some((item) => item._id === incoming._id);
+      if (exists) {
+        if (!matchesTab) {
+          return prev.filter((item) => item._id !== incoming._id);
+        }
+        return prev.map((item) =>
+          item._id === incoming._id ? { ...item, ...incoming } : item
+        );
+      }
+      if (allowInsert && matchesTab && page === 1) {
+        return [incoming, ...prev];
+      }
+      return prev;
+    });
+  };
+
+  useSocketEvents(
+    {
+      "order:created": (payload) =>
+        applyOwnerOrderSocket(payload?.order, { allowInsert: true }),
+      "order:statusUpdated": (payload) => applyOwnerOrderSocket(payload?.order),
+      "order:assigned": (payload) => applyOwnerOrderSocket(payload?.order),
+      "order:pickedUp": (payload) => applyOwnerOrderSocket(payload?.order),
+      "order:delivered": (payload) => applyOwnerOrderSocket(payload?.order),
+    },
+    {
+      enabled: !noRestaurant,
+      onReconnect: () => setRefreshKey((k) => k + 1),
+    }
+  );
 
   const handleAdvanceStatus = async (order, nextStatus) => {
     if (updatingOrderId) return;
@@ -184,18 +213,10 @@ function OwnerOrders() {
 
           {!noRestaurant ? (
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                aria-pressed={autoRefresh}
-                onClick={() => setAutoRefresh((prev) => !prev)}
-                className={`cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition ${
-                  autoRefresh
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                    : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
-                }`}
-              >
-                {autoRefresh ? "Auto-refresh: ON (15s)" : "Auto-refresh: OFF"}
-              </button>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800">
+                <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                Live Updates
+              </span>
               <button
                 type="button"
                 onClick={() => setRefreshKey((k) => k + 1)}

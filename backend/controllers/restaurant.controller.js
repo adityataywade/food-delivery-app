@@ -9,7 +9,7 @@ export const getAllRestaurants = async (req, res, next) => {
 
     const [restaurants, totalRestaurants] = await Promise.all([
       Restaurant.find(filter)
-        .select("-__v")
+        .select("-__v -priceForTwo")
         .sort(sort)
         .skip(skip)
         .limit(limit)
@@ -48,7 +48,7 @@ export const getRestaurantById = async (req, res, next) => {
   }
 
   try {
-    const restaurant = await Restaurant.findById(id).select("-__v").lean();
+    const restaurant = await Restaurant.findById(id).select("-__v -priceForTwo").lean();
 
     if (!restaurant) {
       return res.status(404).json({

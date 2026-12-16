@@ -19,7 +19,12 @@ export function getPricingConfig() {
     platformFee: readNumberEnv("PLATFORM_FEE", 5, { min: 0 }),
     gstRate: readNumberEnv("GST_RATE", 0.05, { min: 0 }),
     codMaxAmount: readNumberEnv("COD_MAX_AMOUNT", 5000, { min: 0 }),
+    deliveryPartnerPayout: readNumberEnv("DELIVERY_PARTNER_PAYOUT", 30, { min: 0 }),
   });
+}
+
+export function getDeliveryPartnerPayout() {
+  return roundCurrency(getPricingConfig().deliveryPartnerPayout);
 }
 
 export function calculateOrderBill(itemTotal, { discount = 0 } = {}) {

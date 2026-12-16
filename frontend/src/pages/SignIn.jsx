@@ -10,6 +10,10 @@ import { auth } from "../../firebase";
 import { setUserData } from "../redux/userSlice";
 import { fetchCart } from "../redux/cartSlice";
 
+function getPostLoginRoute(user) {
+  return user?.role === "deliveryPerson" ? "/delivery" : "/";
+}
+
 const SignIn = () => {
   const primaryColor = "#ff4d2d";
   const bgColor = "#fff9f6";
@@ -27,7 +31,7 @@ const SignIn = () => {
 
   useEffect(() => {
     if (userData) {
-      navigate("/", { replace: true });
+      navigate(getPostLoginRoute(userData), { replace: true });
     }
   }, [userData, navigate]);
 
@@ -52,7 +56,7 @@ const SignIn = () => {
       });
       dispatch(setUserData(result.data));
       dispatch(fetchCart());
-      navigate("/", { replace: true });
+      navigate(getPostLoginRoute(result.data), { replace: true });
     } catch (error) {
       setErrorMessage(
         error.response?.data?.message || "Unable to sign in. Please try again."
@@ -74,7 +78,7 @@ const SignIn = () => {
       });
       dispatch(setUserData(data));
       dispatch(fetchCart());
-      navigate("/", { replace: true });
+      navigate(getPostLoginRoute(data), { replace: true });
     } catch (error) {
       setErrorMessage(
         error.response?.data?.message ||

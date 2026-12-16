@@ -7,7 +7,6 @@ const ALLOWED_RESTAURANT_FIELDS = new Set([
   "cuisine",
   "address",
   "deliveryTime",
-  "priceForTwo",
   "isOpen",
 ]);
 
@@ -120,7 +119,12 @@ export function validateRestaurantPayload(body = {}, { partial = false } = {}) {
   }
 
   const keys = Object.keys(body);
-  if (keys.includes("owner") || keys.includes("rating") || keys.includes("role")) {
+  if (
+    keys.includes("owner") ||
+    keys.includes("rating") ||
+    keys.includes("reviewCount") ||
+    keys.includes("role")
+  ) {
     throw new AppError("Protected restaurant fields cannot be modified", 403);
   }
 
@@ -159,12 +163,6 @@ export function validateRestaurantPayload(body = {}, { partial = false } = {}) {
       min: 5,
       max: 180,
       integer: true,
-    });
-  }
-  if (!partial || body.priceForTwo !== undefined) {
-    result.priceForTwo = validateNumber(body.priceForTwo, "Price for two", {
-      min: 50,
-      max: 50000,
     });
   }
   if (body.isOpen !== undefined) {

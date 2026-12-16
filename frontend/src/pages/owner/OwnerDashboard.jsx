@@ -10,6 +10,7 @@ import {
 } from "../../api/ownerApi";
 import Navbar from "../../components/Navbar";
 import OwnerNav from "../../components/OwnerNav";
+import { useSocketEvents } from "../../hooks/useSocketEvents";
 import {
   ORDER_STATUS_META,
   formatCurrency,
@@ -69,6 +70,36 @@ function OwnerDashboard() {
     loadDashboard();
     return () => controller.abort();
   }, [refreshKey]);
+
+  const handleOwnerOrderSocket = (incoming) => {
+    if (!incoming?._id) return;
+    setRecentOrders((prev) => {
+      const exists = prev.some((o) => o._id === incoming._id);
+      if (exists) {
+        return prev.map((o) => (o._id === incoming._id ? { ...o, ...incoming } : o));
+      }
+      return [incoming, ...prev].slice(0, 5);
+    });
+    fetchOwnerAnalytics()
+      .then((stats) => {
+        if (stats) setAnalytics(stats);
+      })
+      .catch(() => {});
+  };
+
+  useSocketEvents(
+    {
+      "order:created": (payload) => handleOwnerOrderSocket(payload?.order),
+      "order:statusUpdated": (payload) => handleOwnerOrderSocket(payload?.order),
+      "order:assigned": (payload) => handleOwnerOrderSocket(payload?.order),
+      "order:pickedUp": (payload) => handleOwnerOrderSocket(payload?.order),
+      "order:delivered": (payload) => handleOwnerOrderSocket(payload?.order),
+    },
+    {
+      enabled: Boolean(restaurant?._id),
+      onReconnect: () => setRefreshKey((k) => k + 1),
+    }
+  );
 
   const handleToggleOpen = async () => {
     if (!restaurant || toggling) return;
@@ -195,6 +226,12 @@ function OwnerDashboard() {
                   className="rounded-full bg-[#fff4ee] px-5 py-2 text-sm font-semibold text-[#e23d28] hover:bg-orange-100"
                 >
                   Manage Menu
+                </Link>
+                <Link
+                  to="/owner/reviews"
+                  className="rounded-full border border-orange-200 bg-white px-5 py-2 text-sm font-semibold text-stone-700 hover:border-[#e23d28] hover:text-[#e23d28]"
+                >
+                  Customer Reviews
                 </Link>
               </div>
             </section>

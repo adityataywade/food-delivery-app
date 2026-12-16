@@ -157,3 +157,59 @@ export async function fetchOwnerAnalytics({ signal } = {}) {
   }
   return data.analytics;
 }
+
+export async function fetchOwnerReviews(
+  { page = 1, limit = 10, rating = "all", replied = "all" } = {},
+  { signal } = {}
+) {
+  const params = { page, limit };
+  if (rating !== undefined && rating !== null && rating !== "all" && rating !== "") {
+    params.rating = String(rating);
+  }
+  if (replied === "true" || replied === "false") {
+    params.replied = replied;
+  }
+
+  const { data } = await apiClient.get("/api/owner/reviews", {
+    params,
+    signal,
+  });
+  if (data?.success === false) {
+    throw new Error(data.message || "Unable to load customer reviews");
+  }
+
+  const dist = data?.summary?.distribution || {};
+  return {
+    summary: {
+      averageRating: Number(data?.summary?.averageRating) || 0,
+      reviewCount: Number(data?.summary?.reviewCount) || 0,
+      distribution: {
+        1: Number(dist[1]) || 0,
+        2: Number(dist[2]) || 0,
+        3: Number(dist[3]) || 0,
+        4: Number(dist[4]) || 0,
+        5: Number(dist[5]) || 0,
+      },
+    },
+    reviews: Array.isArray(data?.reviews) ? data.reviews : [],
+    pagination: data?.pagination || {
+      currentPage: 1,
+      limit,
+      totalReviews: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPrevPage: false,
+    },
+  };
+}
+
+export async function replyToOwnerReview(reviewId, comment) {
+  const { data } = await apiClient.patch(
+    `/api/owner/reviews/${encodeURIComponent(reviewId)}/reply`,
+    { comment: typeof comment === "string" ? comment.trim() : "" }
+  );
+  if (data?.success === false) {
+    throw new Error(data.message || "Unable to save review reply");
+  }
+  return data;
+}

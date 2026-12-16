@@ -115,7 +115,7 @@ export const updateOwnerFood = async (req, res, next) => {
     const updated = await Food.findOneAndUpdate(
       { _id: foodId, restaurant: req.ownerRestaurant._id },
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!updated) {
@@ -158,7 +158,7 @@ export const toggleOwnerFoodAvailability = async (req, res, next) => {
     const updated = await Food.findOneAndUpdate(
       { _id: foodId, restaurant: req.ownerRestaurant._id },
       { $set: { isAvailable: req.body.isAvailable } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!updated) {

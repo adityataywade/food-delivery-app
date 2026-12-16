@@ -44,7 +44,6 @@ function setupOwnerStore() {
         cuisine: ["Indian", "North Indian"],
         rating: 4.5,
         deliveryTime: 30,
-        priceForTwo: 400,
         address: "Amravati, Maharashtra",
         isOpen: true,
         owner: OWNER_1_ID,
@@ -60,7 +59,6 @@ function setupOwnerStore() {
         cuisine: ["Italian", "Pizza"],
         rating: 4.3,
         deliveryTime: 35,
-        priceForTwo: 500,
         address: "Pune, Maharashtra",
         isOpen: true,
         owner: OWNER_2_ID,
@@ -431,7 +429,6 @@ describe("Module 6: Restaurant Owner Portal (/api/owner)", () => {
         cuisine: ["Indian"],
         address: "Amravati Center",
         deliveryTime: 25,
-        priceForTwo: 300,
       });
     assert.equal(dupRes.status, 409);
 
@@ -472,7 +469,6 @@ describe("Module 6: Restaurant Owner Portal (/api/owner)", () => {
         cuisine: ["Biryani"],
         address: "Nagpur Road",
         deliveryTime: 30,
-        priceForTwo: 450,
       });
     assert.equal(createRes.status, 201);
     assert.equal(createRes.body.restaurant.owner, OWNER_NEW_ID);

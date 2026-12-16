@@ -19,6 +19,7 @@ import ImageWithFallback from "../components/ImageWithFallback";
 import Navbar from "../components/Navbar";
 import Pagination from "../components/Pagination";
 import SearchBar from "../components/SearchBar";
+import RestaurantReviewsSection from "../components/reviews/RestaurantReviewsSection";
 import {
   addItemToCart,
   clearCartConflict,
@@ -222,11 +223,6 @@ function RestaurantDetails() {
     : restaurant?.cuisine || "Cuisine unavailable";
   const rating = Number(restaurant?.rating);
   const hasRating = Number.isFinite(rating) && rating > 0;
-  const priceForTwo = Number(restaurant?.priceForTwo);
-  const priceLabel =
-    Number.isFinite(priceForTwo) && priceForTwo > 0
-      ? `₹${priceForTwo.toLocaleString("en-IN")} for two`
-      : "Price unavailable";
   const deliveryTime = Number(restaurant?.deliveryTime);
   const deliveryLabel =
     Number.isFinite(deliveryTime) && deliveryTime > 0
@@ -332,6 +328,15 @@ function RestaurantDetails() {
                       {hasRating ? rating.toFixed(1) : "New"}
                       <FiStar className="fill-current" size={14} />
                     </span>
+                    {Number(restaurant.reviewCount) > 0 && (
+                      <a
+                        href="#reviews-heading"
+                        className="text-sm font-semibold text-stone-700 underline-offset-4 hover:text-[#e23d28] hover:underline"
+                      >
+                        ({restaurant.reviewCount}{" "}
+                        {restaurant.reviewCount === 1 ? "review" : "reviews"})
+                      </a>
+                    )}
                     <span className="text-sm text-stone-500">{cuisine}</span>
                   </div>
 
@@ -370,12 +375,6 @@ function RestaurantDetails() {
                       </dt>
                       <dd className="text-sm font-semibold text-stone-800">
                         {deliveryLabel}
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4 py-4">
-                      <dt className="text-sm text-stone-500">Price for two</dt>
-                      <dd className="text-sm font-semibold text-stone-800">
-                        {priceLabel}
                       </dd>
                     </div>
                   </dl>
@@ -736,6 +735,23 @@ function RestaurantDetails() {
                 </button>
               </div>
             )}
+
+            <RestaurantReviewsSection
+              key={id}
+              restaurantId={id}
+              onSummaryUpdate={(nextSummary) => {
+                if (!nextSummary) return;
+                setRestaurant((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        rating: nextSummary.averageRating,
+                        reviewCount: nextSummary.reviewCount,
+                      }
+                    : prev
+                );
+              }}
+            />
           </>
         ) : null}
       </main>

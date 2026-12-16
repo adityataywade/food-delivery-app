@@ -9,6 +9,8 @@ import {
   FiMenu,
   FiPackage,
   FiShoppingBag,
+  FiStar,
+  FiTruck,
   FiUser,
   FiX,
 } from "react-icons/fi";
@@ -16,6 +18,7 @@ import apiClient from "../api/client";
 import { selectCartCount } from "../redux/cartSlice";
 import { resetCartOnLogout } from "../redux/cartSlice";
 import { clearUserData } from "../redux/userSlice";
+import { disconnectSocket } from "../socket/socketClient";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -49,6 +52,7 @@ function Navbar() {
     } catch {
       // Clear local auth state even if the cookie was already expired/cleared
     } finally {
+      disconnectSocket();
       dispatch(clearUserData());
       dispatch(resetCartOnLogout());
       setProfileMenuOpen(false);
@@ -90,6 +94,15 @@ function Navbar() {
             >
               <FiGrid size={14} />
               Owner Portal
+            </Link>
+          )}
+          {userData?.role === "deliveryPerson" && (
+            <Link
+              to="/delivery"
+              className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-2 text-xs font-bold text-[#14532D] transition hover:bg-emerald-100"
+            >
+              <FiTruck size={14} />
+              Delivery Portal
             </Link>
           )}
           {userData ? (
@@ -157,6 +170,18 @@ function Navbar() {
                     My Orders
                   </Link>
 
+                  {userData.role === "user" && (
+                    <Link
+                      to="/reviews"
+                      role="menuitem"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-orange-50"
+                    >
+                      <FiStar className="text-[#e23d28]" />
+                      My Reviews
+                    </Link>
+                  )}
+
                   {userData.role === "owner" && (
                     <Link
                       to="/owner"
@@ -166,6 +191,18 @@ function Navbar() {
                     >
                       <FiGrid />
                       Owner Portal
+                    </Link>
+                  )}
+
+                  {userData.role === "deliveryPerson" && (
+                    <Link
+                      to="/delivery"
+                      role="menuitem"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[#14532D] transition hover:bg-emerald-50"
+                    >
+                      <FiTruck />
+                      Delivery Portal
                     </Link>
                   )}
 
@@ -242,6 +279,16 @@ function Navbar() {
                   <FiPackage className="text-[#e23d28]" />
                   Orders
                 </Link>
+                {userData.role === "user" && (
+                  <Link
+                    to="/reviews"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-1 py-2 text-xs font-semibold text-stone-700"
+                  >
+                    <FiStar className="text-[#e23d28]" />
+                    Reviews
+                  </Link>
+                )}
                 {userData.role === "owner" && (
                   <Link
                     to="/owner"
@@ -250,6 +297,16 @@ function Navbar() {
                   >
                     <FiGrid />
                     Owner
+                  </Link>
+                )}
+                {userData.role === "deliveryPerson" && (
+                  <Link
+                    to="/delivery"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-1 py-2 text-xs font-bold text-[#14532D]"
+                  >
+                    <FiTruck />
+                    Delivery
                   </Link>
                 )}
                 <button

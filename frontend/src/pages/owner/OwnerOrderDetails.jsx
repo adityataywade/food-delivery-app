@@ -8,6 +8,8 @@ import {
 import ImageWithFallback from "../../components/ImageWithFallback";
 import Navbar from "../../components/Navbar";
 import OwnerNav from "../../components/OwnerNav";
+import { useSocketEvents } from "../../hooks/useSocketEvents";
+import { joinOrderRoom } from "../../socket/socketClient";
 import {
   ORDER_STATUS_META,
   PAYMENT_STATUS_META,
@@ -65,6 +67,29 @@ function OwnerOrderDetails() {
     loadOrder();
     return () => controller.abort();
   }, [orderId, refreshKey]);
+
+  useEffect(() => {
+    if (!orderId) return undefined;
+    return joinOrderRoom(orderId);
+  }, [orderId]);
+
+  const applyLiveOrder = (incoming) => {
+    if (!incoming?._id || String(incoming._id) !== String(orderId)) return;
+    setOrder((prev) => (prev ? { ...prev, ...incoming } : incoming));
+  };
+
+  useSocketEvents(
+    {
+      "order:statusUpdated": (payload) => applyLiveOrder(payload?.order),
+      "order:assigned": (payload) => applyLiveOrder(payload?.order),
+      "order:pickedUp": (payload) => applyLiveOrder(payload?.order),
+      "order:delivered": (payload) => applyLiveOrder(payload?.order),
+    },
+    {
+      enabled: Boolean(orderId),
+      onReconnect: () => setRefreshKey((k) => k + 1),
+    }
+  );
 
   const handleAdvanceStatus = async (nextStatus) => {
     if (!order || updating) return;

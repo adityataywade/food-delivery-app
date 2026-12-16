@@ -46,7 +46,6 @@ const SAMPLE_RESTAURANT = {
   cuisine: ["North Indian", "Biryani"],
   address: "MG Road, Amravati",
   deliveryTime: 30,
-  priceForTwo: 450,
   isOpen: true,
 };
 

@@ -32,8 +32,14 @@ export function errorHandler(err, req, res, _next) {
     console.error(`[error] ${req.method} ${req.originalUrl}:`, err?.message || err);
   }
 
-  return res.status(statusCode).json({
+  const responseBody = {
     success: false,
     message,
-  });
+  };
+
+  if (err instanceof AppError && err.code) {
+    responseBody.code = err.code;
+  }
+
+  return res.status(statusCode).json(responseBody);
 }

@@ -11,8 +11,31 @@ function sanitizeUser(_document, returnedObject) {
   delete returnedObject.resetTokenExpires;
   delete returnedObject.firebaseUid;
   delete returnedObject.__v;
+  if (returnedObject.role !== "deliveryPerson") {
+    delete returnedObject.deliveryProfile;
+  }
   return returnedObject;
 }
+
+const deliveryProfileSchema = new mongoose.Schema(
+  {
+    isAvailable: {
+      type: Boolean,
+      default: false,
+    },
+    vehicleType: {
+      type: String,
+      enum: ["bike", "scooter", "bicycle", "other", ""],
+      default: "",
+    },
+    vehicleNumber: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+  },
+  { _id: false }
+);
 
 const addressSchema = new mongoose.Schema(
   {
@@ -137,6 +160,14 @@ const userSchema = new mongoose.Schema(
     addresses: {
       type: [addressSchema],
       default: [],
+    },
+    deliveryProfile: {
+      type: deliveryProfileSchema,
+      default: () => ({
+        isAvailable: false,
+        vehicleType: "",
+        vehicleNumber: "",
+      }),
     },
   },
   {

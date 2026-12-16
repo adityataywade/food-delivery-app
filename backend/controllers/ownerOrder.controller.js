@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { roundCurrency } from "../config/pricing.js";
 import Order from "../models/order.model.js";
 import { OWNER_ALLOWED_TRANSITIONS } from "../utils/ownerValidators.js";
+import { emitOrderStatusUpdated } from "../utils/socketEvents.js";
 
 const FILTERABLE_OWNER_ORDER_STATUSES = new Set([
   "placed",
@@ -220,7 +221,7 @@ export const updateOwnerOrderStatus = async (req, res, next) => {
         orderStatus: order.orderStatus,
       },
       { $set: setFields },
-      { new: true }
+      { returnDocument: "after" }
     )
       .select(OWNER_ORDER_PROJECTION)
       .lean();
@@ -231,6 +232,8 @@ export const updateOwnerOrderStatus = async (req, res, next) => {
         message: "Order status changed concurrently. Please refresh and try again.",
       });
     }
+
+    emitOrderStatusUpdated(updated);
 
     return res.status(200).json({
       success: true,

@@ -6,6 +6,7 @@ import { ClipLoader } from "react-spinners";
 import { fetchMyOrders } from "../api/orderApi";
 import Navbar from "../components/Navbar";
 import Pagination from "../components/Pagination";
+import { useSocketEvents } from "../hooks/useSocketEvents";
 import {
   ORDER_STATUS_META,
   PAYMENT_STATUS_META,
@@ -65,6 +66,37 @@ function Orders() {
     return () => controller.abort();
   }, [userData?._id, page, retryCount]);
 
+  const applySocketOrderUpdate = (incomingOrder) => {
+    if (!incomingOrder?._id) return;
+    setOrders((prev) => {
+      const idx = prev.findIndex((o) => o._id === incomingOrder._id);
+      if (idx === -1) return prev;
+      const next = [...prev];
+      next[idx] = { ...next[idx], ...incomingOrder };
+      return next;
+    });
+  };
+
+  useSocketEvents(
+    {
+      "order:created": (payload) => {
+        const incoming = payload?.order;
+        if (!incoming?._id || page !== 1) return;
+        setOrders((prev) =>
+          prev.some((o) => o._id === incoming._id) ? prev : [incoming, ...prev]
+        );
+      },
+      "order:statusUpdated": (payload) => applySocketOrderUpdate(payload?.order),
+      "order:assigned": (payload) => applySocketOrderUpdate(payload?.order),
+      "order:pickedUp": (payload) => applySocketOrderUpdate(payload?.order),
+      "order:delivered": (payload) => applySocketOrderUpdate(payload?.order),
+    },
+    {
+      enabled: Boolean(userData?._id),
+      onReconnect: () => setRetryCount((c) => c + 1),
+    }
+  );
+
   if (!authLoading && !userData) {
     return <Navigate to="/signin" replace />;
   }
@@ -83,12 +115,22 @@ function Orders() {
               My Orders
             </h1>
           </div>
-          <Link
-            to="/"
-            className="rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition hover:border-[#e23d28] hover:text-[#e23d28]"
-          >
-            Browse restaurants
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {userData?.role === "user" && (
+              <Link
+                to="/reviews"
+                className="rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition hover:border-[#e23d28] hover:text-[#e23d28]"
+              >
+                My Reviews
+              </Link>
+            )}
+            <Link
+              to="/"
+              className="rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition hover:border-[#e23d28] hover:text-[#e23d28]"
+            >
+              Browse restaurants
+            </Link>
+          </div>
         </div>
 
         {authLoading || loading ? (

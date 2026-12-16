@@ -30,12 +30,13 @@ const restaurantSchema = new mongoose.Schema(
       max: 5,
     },
 
-    deliveryTime: {
+    reviewCount: {
       type: Number,
-      required: true,
+      default: 0,
+      min: 0,
     },
 
-    priceForTwo: {
+    deliveryTime: {
       type: Number,
       required: true,
     },
@@ -57,6 +58,13 @@ const restaurantSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: {
+      transform(_doc, ret) {
+        delete ret.priceForTwo;
+        delete ret.__v;
+        return ret;
+      },
+    },
   }
 );
 
@@ -68,9 +76,8 @@ restaurantSchema.index({ isOpen: 1, rating: -1, _id: 1 });
 restaurantSchema.index({ rating: -1, _id: 1 });
 // Supports cuisine array filtering
 restaurantSchema.index({ cuisine: 1 });
-// Supports deliveryTime and priceForTwo sorts
+// Supports deliveryTime sort
 restaurantSchema.index({ deliveryTime: 1, _id: 1 });
-restaurantSchema.index({ priceForTwo: 1, _id: 1 });
 // Supports owner portal restaurant lookup by owner user ID
 restaurantSchema.index({ owner: 1 }, { sparse: true });
 

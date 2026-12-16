@@ -325,8 +325,6 @@ function Home() {
                   <option value="recommended">Recommended</option>
                   <option value="rating_desc">Rating: High to Low</option>
                   <option value="deliveryTime_asc">Fastest Delivery</option>
-                  <option value="price_asc">Price: Low to High</option>
-                  <option value="price_desc">Price: High to Low</option>
                 </select>
               </label>
 

@@ -11,12 +11,6 @@ function RestaurantCard({ restaurant }) {
   const ratingNum = Number(restaurant.rating);
   const hasRating = Number.isFinite(ratingNum) && ratingNum > 0;
 
-  const priceForTwo = Number(restaurant.priceForTwo);
-  const priceLabel =
-    Number.isFinite(priceForTwo) && priceForTwo > 0
-      ? `₹${priceForTwo.toLocaleString("en-IN")} for two`
-      : "Price unavailable";
-
   const deliveryTime = Number(restaurant.deliveryTime);
   const deliveryLabel =
     Number.isFinite(deliveryTime) && deliveryTime > 0
@@ -52,9 +46,6 @@ function RestaurantCard({ restaurant }) {
             }`}
           >
             {isOpen ? "Open" : "Closed"}
-          </span>
-          <span className="absolute right-3 top-3 rounded-md bg-white/95 px-2 py-1 text-xs font-semibold text-stone-700 shadow-sm">
-            {priceLabel}
           </span>
         </div>
 

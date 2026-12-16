@@ -14,7 +14,6 @@ const sampleRestaurants = [
         cuisine: ["Indian", "North Indian"],
         rating: 4.5,
         deliveryTime: 30,
-        priceForTwo: 400,
         address: "Amravati, Maharashtra",
         isOpen: true
     },
@@ -25,7 +24,6 @@ const sampleRestaurants = [
         cuisine: ["Chinese", "Asian"],
         rating: 4.2,
         deliveryTime: 25,
-        priceForTwo: 350,
         address: "Amravati, Maharashtra",
         isOpen: true
     },
@@ -36,7 +34,6 @@ const sampleRestaurants = [
         cuisine: ["Italian", "Pizza"],
         rating: 4.3,
         deliveryTime: 35,
-        priceForTwo: 500,
         address: "Amravati, Maharashtra",
         isOpen: true
     }

@@ -255,6 +255,13 @@ function setupInMemoryOrderEnv({
     ) {
       return false;
     }
+    if (query.orderStatus) {
+      if (typeof query.orderStatus === "object" && Array.isArray(query.orderStatus.$in)) {
+        if (!query.orderStatus.$in.includes(raw.orderStatus)) return false;
+      } else if (raw.orderStatus !== query.orderStatus) {
+        return false;
+      }
+    }
     return true;
   }
 

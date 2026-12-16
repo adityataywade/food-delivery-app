@@ -17,7 +17,6 @@ const EMPTY_FORM = {
   cuisineText: "",
   address: "",
   deliveryTime: "30",
-  priceForTwo: "400",
   isOpen: true,
 };
 
@@ -50,7 +49,6 @@ function OwnerRestaurant() {
             : rest.cuisine || "",
           address: rest.address || "",
           deliveryTime: String(rest.deliveryTime ?? 30),
-          priceForTwo: String(rest.priceForTwo ?? 400),
           isOpen: rest.isOpen !== false,
         });
       } catch (error) {
@@ -110,7 +108,6 @@ function OwnerRestaurant() {
       cuisine: cuisines,
       address: form.address.trim(),
       deliveryTime: Number(form.deliveryTime),
-      priceForTwo: Number(form.priceForTwo),
       isOpen: Boolean(form.isOpen),
     };
 
@@ -309,7 +306,7 @@ function OwnerRestaurant() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="rest-delivery"
@@ -327,30 +324,6 @@ function OwnerRestaurant() {
                       setForm((prev) => ({
                         ...prev,
                         deliveryTime: e.target.value,
-                      }))
-                    }
-                    required
-                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm outline-none focus:border-[#e23d28]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="rest-price"
-                    className="mb-1 block text-xs font-semibold text-stone-700"
-                  >
-                    Price for Two (₹)
-                  </label>
-                  <input
-                    id="rest-price"
-                    type="number"
-                    min={50}
-                    max={50000}
-                    value={form.priceForTwo}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        priceForTwo: e.target.value,
                       }))
                     }
                     required

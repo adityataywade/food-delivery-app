@@ -21,6 +21,10 @@ import {
   updateOwnerRestaurant,
   updateOwnerRestaurantStatus,
 } from "../controllers/ownerRestaurant.controller.js";
+import {
+  getOwnerReviews,
+  replyToOwnerReview,
+} from "../controllers/ownerReview.controller.js";
 
 const ownerRouter = express.Router();
 
@@ -57,5 +61,13 @@ ownerRouter.patch(
   updateOwnerOrderStatus
 );
 ownerRouter.get("/analytics", attachOwnerRestaurant, getOwnerAnalytics);
+
+// Review management scoped to authenticated owner's restaurant
+ownerRouter.get("/reviews", attachOwnerRestaurant, getOwnerReviews);
+ownerRouter.patch(
+  "/reviews/:reviewId/reply",
+  attachOwnerRestaurant,
+  replyToOwnerReview
+);
 
 export default ownerRouter;

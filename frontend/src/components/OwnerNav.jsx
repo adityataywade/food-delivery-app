@@ -5,6 +5,7 @@ const OWNER_TABS = [
   { to: "/owner/restaurant", label: "Restaurant" },
   { to: "/owner/menu", label: "Menu" },
   { to: "/owner/orders", label: "Orders" },
+  { to: "/owner/reviews", label: "Reviews" },
   { to: "/owner/analytics", label: "Analytics" },
 ];
 

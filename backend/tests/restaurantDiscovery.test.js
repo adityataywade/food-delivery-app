@@ -134,14 +134,12 @@ describe("Module 3: Restaurant Discovery API (/api/restaurant)", () => {
     assert.equal(capturedFilter.isOpen, true);
   });
 
-  it("6 & 7. sorts by rating and deliveryTime (and price)", async () => {
+  it("6 & 7. sorts by rating and deliveryTime", async () => {
     for (const [sortParam, expectedSort] of [
       ["rating_desc", RESTAURANT_SORT_MAP.rating_desc],
       ["rating_asc", RESTAURANT_SORT_MAP.rating_asc],
       ["deliveryTime_asc", RESTAURANT_SORT_MAP.deliveryTime_asc],
       ["deliveryTime_desc", RESTAURANT_SORT_MAP.deliveryTime_desc],
-      ["price_asc", RESTAURANT_SORT_MAP.price_asc],
-      ["price_desc", RESTAURANT_SORT_MAP.price_desc],
     ]) {
       const { chain, recorded } = createQueryChain([]);
       mock.method(Restaurant, "find", () => chain);

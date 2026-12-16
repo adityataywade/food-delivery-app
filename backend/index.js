@@ -1,9 +1,11 @@
+import http from "node:http";
 import dotenv from "dotenv";
 dotenv.config();
 
 import { validateEnv } from "./config/env.js";
 import connectDb from "./config/db.js";
 import { createApp } from "./app.js";
+import { initSocketServer } from "./socket/socketServer.js";
 
 async function startServer() {
   try {
@@ -11,7 +13,10 @@ async function startServer() {
     await connectDb(env.mongodbUrl);
 
     const app = createApp({ corsOrigin: env.corsOrigin });
-    app.listen(env.port, () => {
+    const httpServer = http.createServer(app);
+    initSocketServer(httpServer, { corsOrigin: env.corsOrigin });
+
+    httpServer.listen(env.port, () => {
       console.log(`server started on port ${env.port}`);
     });
   } catch (error) {

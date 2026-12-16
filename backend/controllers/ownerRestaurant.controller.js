@@ -1,10 +1,11 @@
 import Restaurant from "../models/restaurant.model.js";
 import { validateRestaurantPayload } from "../utils/ownerValidators.js";
+import { joinOwnerSocketsToRestaurant } from "../utils/socketEvents.js";
 
 export const getOwnerRestaurant = async (req, res, next) => {
   try {
     const restaurant = await Restaurant.findOne({ owner: req.userId })
-      .select("-__v")
+      .select("-__v -priceForTwo")
       .lean();
 
     if (!restaurant) {
@@ -41,6 +42,8 @@ export const createOwnerRestaurant = async (req, res, next) => {
       owner: req.userId,
     });
 
+    joinOwnerSocketsToRestaurant(req.userId, restaurant._id);
+
     return res.status(201).json({
       success: true,
       message: "Restaurant created successfully",
@@ -58,7 +61,7 @@ export const updateOwnerRestaurant = async (req, res, next) => {
     const updated = await Restaurant.findOneAndUpdate(
       { _id: req.ownerRestaurant._id, owner: req.userId },
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!updated) {
@@ -90,7 +93,7 @@ export const updateOwnerRestaurantStatus = async (req, res, next) => {
     const updated = await Restaurant.findOneAndUpdate(
       { _id: req.ownerRestaurant._id, owner: req.userId },
       { $set: { isOpen: req.body.isOpen } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!updated) {

@@ -130,7 +130,7 @@ export const addCartItem = async (req, res, next) => {
             items: [{ food: foodObjectId, quantity }],
           },
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
       );
 
       const cart = await loadAndCleanCart(userId);
@@ -154,7 +154,7 @@ export const addCartItem = async (req, res, next) => {
         },
       },
       { $inc: { "items.$.quantity": quantity } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (incremented) {
@@ -177,7 +177,7 @@ export const addCartItem = async (req, res, next) => {
         $set: { restaurant: restaurantObjectId },
         $push: { items: { food: foodObjectId, quantity } },
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (pushed) {
@@ -287,7 +287,7 @@ export const updateCartItem = async (req, res, next) => {
     const updated = await Cart.findOneAndUpdate(
       { user: req.userId, "items.food": foodId },
       { $set: { "items.$.quantity": quantity } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!updated) {
@@ -321,7 +321,7 @@ export const removeCartItem = async (req, res, next) => {
     const updated = await Cart.findOneAndUpdate(
       { user: req.userId, "items.food": foodId },
       { $pull: { items: { food: foodId } } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!updated) {
@@ -352,7 +352,7 @@ export const clearUserCart = async (req, res, next) => {
     await Cart.findOneAndUpdate(
       { user: req.userId },
       { $set: { restaurant: null, items: [] } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     return res.status(200).json({

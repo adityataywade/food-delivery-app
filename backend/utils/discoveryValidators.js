@@ -12,8 +12,6 @@ export const RESTAURANT_SORT_MAP = Object.freeze({
   rating_asc: { rating: 1, _id: 1 },
   deliveryTime_asc: { deliveryTime: 1, _id: 1 },
   deliveryTime_desc: { deliveryTime: -1, _id: 1 },
-  price_asc: { priceForTwo: 1, _id: 1 },
-  price_desc: { priceForTwo: -1, _id: 1 },
 });
 
 export const FOOD_SORT_MAP = Object.freeze({
